@@ -1,0 +1,58 @@
+name: auto-format
+
+# Replicated from the developing-today/code PoC (developing-today/code#2015),
+# adapted to this repo's own formatter (prettier; this repo has no
+# treefmt/nix setup). Invariants carried over from the PoC:
+#   1. Formatting NEVER gates a merge: this workflow is not a required
+#      check; it fixes drift after the fact on a schedule.
+#   2. A pass is never cancelled mid-commit: cancel-in-progress is false.
+#   3. Loop guard: prettier is idempotent and a pass commits only when
+#      the tree actually changes; a pass whose HEAD is already this
+#      workflow's own auto-format commit exits immediately. (The PoC's
+#      AUTO_FORMAT_LAST_SUCCESS_SHA repo variable is an optimization
+#      the default GITHUB_TOKEN cannot write in this repo, so the
+#      idempotence guard is the equivalent here.)
+#   4. Bot commits go directly to the default branch with a clear
+#      style(prettier): auto-format on main message.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-format-main
+  cancel-in-progress: false
+
+jobs:
+  format:
+    name: prettier auto-format
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Format with prettier and commit any fixes
+        run: |
+          set -euo pipefail
+          if [ "$(git log -1 --format=%an)" = "github-actions[bot]" ] && [ "$(git log -1 --format=%s)" = "style(prettier): auto-format on main" ]; then
+            echo "HEAD is the last auto-format commit and the tree was formatted by it; exiting."
+            exit 0
+          fi
+          npx --yes prettier@3.3.3 --write --ignore-unknown .
+          if git diff --quiet; then
+            echo "Tree already formatted; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "style(prettier): auto-format on main"
+          git push
