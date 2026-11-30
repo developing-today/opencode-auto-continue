@@ -1,11 +1,8 @@
 # Format probe
 
+This file is deliberately misformatted.
 
-This   file is    deliberately misformatted.
-
-
--   item one
--    item two
-
+- item one
+- item two
 
 End.

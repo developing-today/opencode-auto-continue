@@ -17,7 +17,6 @@
 > of this repository is also tagged `v1-final`. To revive the idea on v2, start from
 > the v1→v2 mapping table in the decision comment on the issue above.
 
-
 OpenCode plugin that automatically sends "continue" when transient errors occur, allowing sessions to recover and resume without manual intervention. Handles API errors, provider issues, context overflow, connection resets, tool failures, and more — with configurable error patterns so you control exactly which errors trigger a retry.
 
 <img width="322" height="162" alt="image" src="https://github.com/user-attachments/assets/51726631-5c5c-474a-8fa1-dd69631140c5" />
@@ -43,7 +42,7 @@ Add to the `plugin` array in your `opencode.jsonc`:
   "plugin": [
     "opencode-auto-continue@https://github.com/developing-today/opencode-auto-continue/archive/refs/tags/latest.tar.gz",
     // ... other plugins
-  ]
+  ],
 }
 ```
 
@@ -55,24 +54,24 @@ The plugin registers `/auto-continue` (and `/ac` as a shorthand alias) for manag
 
 ### Quick Reference
 
-| Command | Description |
-|---------|-------------|
-| `/auto-continue` | Show help menu with current status and version check |
-| `/auto-continue on\|off` | Enable/disable for current session |
-| `/auto-continue throttle <ms>` | Set retry throttle (session) |
-| `/auto-continue delay <ms>` | Set delay before sending continue (session) |
-| `/auto-continue max <n>` | Set max consecutive retries (session) |
-| `/auto-continue update-throttle <ms>` | Set update throttle (session) |
-| `/auto-continue status` | Show full status, config details, and version check |
-| `/auto-continue patterns` | Show all active error match/exclude patterns |
-| `/auto-continue reload` | Reload global config from disk |
-| `/auto-continue reset` | Clear session overrides, revert to global |
-| `/auto-continue global on\|off` | Enable/disable globally (writes config) |
-| `/auto-continue global throttle <ms>` | Set global retry throttle (writes config) |
-| `/auto-continue global delay <ms>` | Set global delay (writes config) |
-| `/auto-continue global max <n>` | Set global max retries (writes config) |
-| `/auto-continue global update-throttle <ms>` | Set global update throttle (writes config) |
-| `/auto-continue global update` | Clear cache to fetch latest version |
+| Command                                      | Description                                          |
+| -------------------------------------------- | ---------------------------------------------------- |
+| `/auto-continue`                             | Show help menu with current status and version check |
+| `/auto-continue on\|off`                     | Enable/disable for current session                   |
+| `/auto-continue throttle <ms>`               | Set retry throttle (session)                         |
+| `/auto-continue delay <ms>`                  | Set delay before sending continue (session)          |
+| `/auto-continue max <n>`                     | Set max consecutive retries (session)                |
+| `/auto-continue update-throttle <ms>`        | Set update throttle (session)                        |
+| `/auto-continue status`                      | Show full status, config details, and version check  |
+| `/auto-continue patterns`                    | Show all active error match/exclude patterns         |
+| `/auto-continue reload`                      | Reload global config from disk                       |
+| `/auto-continue reset`                       | Clear session overrides, revert to global            |
+| `/auto-continue global on\|off`              | Enable/disable globally (writes config)              |
+| `/auto-continue global throttle <ms>`        | Set global retry throttle (writes config)            |
+| `/auto-continue global delay <ms>`           | Set global delay (writes config)                     |
+| `/auto-continue global max <n>`              | Set global max retries (writes config)               |
+| `/auto-continue global update-throttle <ms>` | Set global update throttle (writes config)           |
+| `/auto-continue global update`               | Clear cache to fetch latest version                  |
 
 All commands also work with `/ac` (e.g., `/ac status`, `/ac on`, `/ac global update`).
 
@@ -107,21 +106,21 @@ Create `opencode-auto-continue.jsonc` in your `.opencode/` directory. The follow
   // Update throttle: minimum ms between remote version checks.
   // The plugin only checks for new versions when you run /ac, /ac status,
   // or /auto-continue — this controls how often that check hits GitHub.
-  "updateThrottleMs": 30000
+  "updateThrottleMs": 30000,
 }
 ```
 
 ### Settings Reference
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `throttleMs` | number | `5000` | Retry throttle: minimum ms between auto-continues per session |
-| `delayMs` | number | `500` | Delay after session idle before sending continue |
-| `maxConsecutive` | number | `5` | Max consecutive auto-continues before giving up (0 = unlimited) |
-| `enabled` | boolean | `true` | Set `false` to disable without removing from plugin list |
-| `updateThrottleMs` | number | `30000` | Update throttle: minimum ms between remote version checks |
-| `errorPatterns` | string[] | *(see below)* | Error substrings that trigger auto-continue (case-insensitive) |
-| `excludePatterns` | string[] | *(see below)* | Error substrings that **never** trigger auto-continue (checked first) |
+| Setting            | Type     | Default       | Description                                                           |
+| ------------------ | -------- | ------------- | --------------------------------------------------------------------- |
+| `throttleMs`       | number   | `5000`        | Retry throttle: minimum ms between auto-continues per session         |
+| `delayMs`          | number   | `500`         | Delay after session idle before sending continue                      |
+| `maxConsecutive`   | number   | `5`           | Max consecutive auto-continues before giving up (0 = unlimited)       |
+| `enabled`          | boolean  | `true`        | Set `false` to disable without removing from plugin list              |
+| `updateThrottleMs` | number   | `30000`       | Update throttle: minimum ms between remote version checks             |
+| `errorPatterns`    | string[] | _(see below)_ | Error substrings that trigger auto-continue (case-insensitive)        |
+| `excludePatterns`  | string[] | _(see below)_ | Error substrings that **never** trigger auto-continue (checked first) |
 
 All fields are optional — omitted keys use the defaults shown above. You can also manage timing settings at runtime via `/auto-continue global <setting> <value>`.
 
@@ -137,33 +136,33 @@ Run `/ac patterns` to see the full list of active patterns at any time.
 
 These cover the most common transient errors observed across OpenCode sessions:
 
-| Pattern | Catches |
-|---------|---------|
-| `bad request` | APIError 400 responses |
-| `reasoning_opaque` | Multiple reasoning values in single response |
-| `prefill` | Assistant message prefill not supported |
-| `SSE read timed out` | Server-sent event stream timeouts |
-| `DecimalError` | Invalid decimal argument errors |
-| `ContextOverflowError` | Session too large to compact |
-| `too large to compact` | Context exceeds model limit after stripping |
-| `Invalid diff` | Malformed diff in tool output |
-| `Tool execution aborted` | Tool execution failures |
-| `JSON parsing failed` | JSON parse errors in tool responses |
-| `Invalid input for tool` | Bad tool input validation |
-| `tried to call unavailable tool` | Tool not available |
-| `finding less tool calls` | Tool call count mismatch |
-| `tool_use ids were found without tool_result` | Missing tool results |
-| `ECONNREFUSED` | Connection refused (mid-stream) |
-| `ECONNRESET` | Connection reset (mid-stream) |
-| `idle timeout` | Idle timeout on connection |
-| `no data received` | Empty response from provider |
-| `expected string, received undefined` | Type validation errors |
+| Pattern                                       | Catches                                      |
+| --------------------------------------------- | -------------------------------------------- |
+| `bad request`                                 | APIError 400 responses                       |
+| `reasoning_opaque`                            | Multiple reasoning values in single response |
+| `prefill`                                     | Assistant message prefill not supported      |
+| `SSE read timed out`                          | Server-sent event stream timeouts            |
+| `DecimalError`                                | Invalid decimal argument errors              |
+| `ContextOverflowError`                        | Session too large to compact                 |
+| `too large to compact`                        | Context exceeds model limit after stripping  |
+| `Invalid diff`                                | Malformed diff in tool output                |
+| `Tool execution aborted`                      | Tool execution failures                      |
+| `JSON parsing failed`                         | JSON parse errors in tool responses          |
+| `Invalid input for tool`                      | Bad tool input validation                    |
+| `tried to call unavailable tool`              | Tool not available                           |
+| `finding less tool calls`                     | Tool call count mismatch                     |
+| `tool_use ids were found without tool_result` | Missing tool results                         |
+| `ECONNREFUSED`                                | Connection refused (mid-stream)              |
+| `ECONNRESET`                                  | Connection reset (mid-stream)                |
+| `idle timeout`                                | Idle timeout on connection                   |
+| `no data received`                            | Empty response from provider                 |
+| `expected string, received undefined`         | Type validation errors                       |
 
 #### Default Exclude Patterns (2)
 
-| Pattern | Why excluded |
-|---------|-------------|
-| `MessageAbortedError` | User-initiated abort (Ctrl+C / stop button) |
+| Pattern                 | Why excluded                                    |
+| ----------------------- | ----------------------------------------------- |
+| `MessageAbortedError`   | User-initiated abort (Ctrl+C / stop button)     |
 | `operation was aborted` | Catches abort messages regardless of error name |
 
 #### Custom Patterns
@@ -173,17 +172,10 @@ To override the defaults, add `errorPatterns` and/or `excludePatterns` to your c
 ```jsonc
 {
   // Replace ALL default match patterns with your own
-  "errorPatterns": [
-    "bad request",
-    "reasoning_opaque",
-    "my custom error"
-  ],
+  "errorPatterns": ["bad request", "reasoning_opaque", "my custom error"],
 
   // Replace ALL default exclude patterns with your own
-  "excludePatterns": [
-    "MessageAbortedError",
-    "operation was aborted"
-  ]
+  "excludePatterns": ["MessageAbortedError", "operation was aborted"],
 }
 ```
 

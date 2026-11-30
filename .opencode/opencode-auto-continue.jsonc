@@ -3,5 +3,5 @@
   "delayMs": 500,
   "maxConsecutive": 5,
   "enabled": true,
-  "updateThrottleMs": 30000
+  "updateThrottleMs": 30000,
 }
