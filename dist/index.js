@@ -1,4 +1,4 @@
-import { access, lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { access, lstat, mkdir, readdir, readFile, realpath, rm, writeFile, } from "node:fs/promises";
 import { join } from "node:path";
 const PLUGIN_NAME = "opencode-auto-continue";
 const CONFIG_DIR = ".opencode";
@@ -116,7 +116,8 @@ async function searchDirForHash(dir, depth = 0) {
         for (const entry of entries) {
             if (!entry.isFile())
                 continue;
-            if (entry.name === "package-lock.json" || entry.name === ".package-lock.json") {
+            if (entry.name === "package-lock.json" ||
+                entry.name === ".package-lock.json") {
                 try {
                     const raw = await readFile(join(dir, entry.name), "utf-8");
                     const hash = readHashFromNpmLock(raw);
@@ -252,13 +253,18 @@ function parseJsonc(text) {
                 result += text[i];
                 i++;
             }
-            else if (text[i] === "/" && i + 1 < text.length && text[i + 1] === "/") {
+            else if (text[i] === "/" &&
+                i + 1 < text.length &&
+                text[i + 1] === "/") {
                 while (i < text.length && text[i] !== "\n")
                     i++;
             }
-            else if (text[i] === "/" && i + 1 < text.length && text[i + 1] === "*") {
+            else if (text[i] === "/" &&
+                i + 1 < text.length &&
+                text[i + 1] === "*") {
                 i += 2;
-                while (i < text.length && !(text[i] === "*" && i + 1 < text.length && text[i + 1] === "/"))
+                while (i < text.length &&
+                    !(text[i] === "*" && i + 1 < text.length && text[i + 1] === "/"))
                     i++;
                 i += 2;
             }
@@ -431,7 +437,9 @@ const plugin = async ({ client, directory }) => {
             const release = (await response.json());
             const body = release.body || "";
             const bodyLines = body.split("\n");
-            cachedRemoteHash = bodyLines[0]?.startsWith("sha512-") ? bodyLines[0].trim() : null;
+            cachedRemoteHash = bodyLines[0]?.startsWith("sha512-")
+                ? bodyLines[0].trim()
+                : null;
             const commitLine = bodyLines.find((l) => l.startsWith("Commit: "));
             cachedCommitSha = commitLine?.replace("Commit: ", "").trim() ?? null;
             lastRemoteCheck = now;
@@ -443,7 +451,9 @@ const plugin = async ({ client, directory }) => {
                 loadedCommitUncertain = false;
                 writeLoadedCommitFile(loadedHash, cachedCommitSha).catch(() => { });
             }
-            else if (loadedHash && cachedRemoteHash !== loadedHash && !loadedCommitConfirmed) {
+            else if (loadedHash &&
+                cachedRemoteHash !== loadedHash &&
+                !loadedCommitConfirmed) {
                 // Hashes don't match and not previously confirmed — re-read file each time
                 // (may have been cleared by global update in another session)
                 try {
@@ -477,8 +487,11 @@ const plugin = async ({ client, directory }) => {
             return " (commit: unknown)";
         const short = loadedCommitSha.substring(0, 7);
         // Same commit SHA but different content hashes → commit unreliable
-        if (remoteCommitSha && loadedCommitSha === remoteCommitSha
-            && loadedHash && cachedRemoteHash && loadedHash !== cachedRemoteHash) {
+        if (remoteCommitSha &&
+            loadedCommitSha === remoteCommitSha &&
+            loadedHash &&
+            cachedRemoteHash &&
+            loadedHash !== cachedRemoteHash) {
             return " (commit: unknown)";
         }
         if (loadedCommitConfirmed)
@@ -631,7 +644,8 @@ const plugin = async ({ client, directory }) => {
             log(`Throttle active for session ${sessionID}, ${remaining}ms remaining, skipping`);
             return;
         }
-        if (config.maxConsecutive > 0 && state.consecutiveCount >= config.maxConsecutive) {
+        if (config.maxConsecutive > 0 &&
+            state.consecutiveCount >= config.maxConsecutive) {
             log(`Max consecutive (${config.maxConsecutive}) reached for ${sessionID}, giving up`);
             state.pendingContinue = false;
             return;
@@ -676,7 +690,11 @@ const plugin = async ({ client, directory }) => {
         if (globalConfig.updateThrottleMs !== DEFAULTS.updateThrottleMs) {
             globalParts.push(`update-throttle: ${globalConfig.updateThrottleMs}ms`);
         }
-        return ["", `  Session overrides: ${parts.join(" · ")}`, `  Global defaults:   ${globalParts.join(" · ")}`];
+        return [
+            "",
+            `  Session overrides: ${parts.join(" · ")}`,
+            `  Global defaults:   ${globalParts.join(" · ")}`,
+        ];
     }
     async function configSummaryLines(sessionID, checkRemote = false) {
         const cfg = getEffectiveConfig(sessionID);
@@ -684,11 +702,18 @@ const plugin = async ({ client, directory }) => {
         const status = cfg.enabled ? "✅ enabled" : "❌ disabled";
         const ver = await versionInfo(checkRemote);
         const maxDisplay = cfg.maxConsecutive === 0 ? "unlimited" : String(cfg.maxConsecutive);
-        const summaryParts = [`Throttle: ${cfg.throttleMs}ms`, `Delay: ${cfg.delayMs}ms`, `Max: ${maxDisplay}`];
+        const summaryParts = [
+            `Throttle: ${cfg.throttleMs}ms`,
+            `Delay: ${cfg.delayMs}ms`,
+            `Max: ${maxDisplay}`,
+        ];
         if (cfg.updateThrottleMs !== DEFAULTS.updateThrottleMs) {
             summaryParts.push(`Update: ${cfg.updateThrottleMs}ms`);
         }
-        const lines = [`  Status: ${status} · ${ver}`, `  ${summaryParts.join(" · ")}`];
+        const lines = [
+            `  Status: ${status} · ${ver}`,
+            `  ${summaryParts.join(" · ")}`,
+        ];
         if (overrides && Object.keys(overrides).length > 0) {
             lines.push(...overrideLines(overrides));
         }
@@ -760,7 +785,10 @@ const plugin = async ({ client, directory }) => {
     // ── Hooks ───────────────────────────────────────────────────────────────
     // Extracted command handler shared by /auto-continue and /ac
     async function handleCommand(input) {
-        const args = (input.arguments || "").trim().split(/\s+/).filter(Boolean);
+        const args = (input.arguments || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
         const subcmd = args[0]?.toLowerCase() || "";
         const sessionID = input.sessionID;
         // ── Help (default) ──
@@ -778,7 +806,10 @@ const plugin = async ({ client, directory }) => {
             throw new Error("__AUTO_CONTINUE_HANDLED__");
         }
         // ── Throttle / Delay / Max / Check-Interval ──
-        if (subcmd === "throttle" || subcmd === "delay" || subcmd === "max" || subcmd === "update-throttle") {
+        if (subcmd === "throttle" ||
+            subcmd === "delay" ||
+            subcmd === "max" ||
+            subcmd === "update-throttle") {
             const value = parseInt(args[1], 10);
             if (isNaN(value) || value < 0) {
                 await sendMessage(sessionID, `❌ Invalid value. Usage: /auto-continue ${subcmd} <number>`);
@@ -820,12 +851,12 @@ const plugin = async ({ client, directory }) => {
                 "╰──────────────────────────────────────────╯",
                 "",
                 `  ── Match Patterns (${cfg.errorPatterns.length}) ${isCustom ? "[custom]" : "[default]"} ──`,
-                ...cfg.errorPatterns.map(p => `    • ${p}`),
+                ...cfg.errorPatterns.map((p) => `    • ${p}`),
                 "",
                 `  ── Exclude Patterns (${cfg.excludePatterns.length}) ${isCustomExcl ? "[custom]" : "[default]"} ──`,
-                ...cfg.excludePatterns.map(p => `    ✕ ${p}`),
+                ...cfg.excludePatterns.map((p) => `    ✕ ${p}`),
                 "",
-                "  Matching: case-insensitive substring against \"ErrorName: message\"",
+                '  Matching: case-insensitive substring against "ErrorName: message"',
                 "  Excludes are checked first. Override via config file.",
             ];
             await sendMessage(sessionID, lines.join("\n"));
@@ -885,7 +916,9 @@ const plugin = async ({ client, directory }) => {
                                 const release = (await response.json());
                                 const body = release.body || "";
                                 const bodyLines = body.split("\n");
-                                remoteHash = bodyLines[0]?.startsWith("sha512-") ? bodyLines[0].trim() : null;
+                                remoteHash = bodyLines[0]?.startsWith("sha512-")
+                                    ? bodyLines[0].trim()
+                                    : null;
                                 const commitLine = bodyLines.find((l) => l.startsWith("Commit: "));
                                 const commitSha = commitLine?.replace("Commit: ", "").trim();
                                 shortSha = commitSha?.substring(0, 7) ?? "unknown";
@@ -917,7 +950,11 @@ const plugin = async ({ client, directory }) => {
                             const stats = await lstat(target).catch(() => null);
                             const isDir = stats?.isDirectory() ?? !!opts?.recursive;
                             await rm(target, { force: true, recursive: opts?.recursive });
-                            cleaned.push({ label: opts?.label || target, realPath: resolved, isDir });
+                            cleaned.push({
+                                label: opts?.label || target,
+                                realPath: resolved,
+                                isDir,
+                            });
                         }
                         catch {
                             // doesn't exist or can't remove — not critical
@@ -925,25 +962,49 @@ const plugin = async ({ client, directory }) => {
                     }
                     // a. Entire opencode cache dir (packages/, models.json, bin/, version)
                     //    This is the same wipe opencode's own CACHE_VERSION guard does on version bumps.
-                    await tryRm(dirs.cache, { recursive: true, label: "cache dir (packages, models, version)" });
+                    await tryRm(dirs.cache, {
+                        recursive: true,
+                        label: "cache dir (packages, models, version)",
+                    });
                     // b. Config dir: regenerable package artifacts (NOT config files like opencode.jsonc)
-                    for (const name of ["bun.lock", "package.json", "package-lock.json"]) {
+                    for (const name of [
+                        "bun.lock",
+                        "package.json",
+                        "package-lock.json",
+                    ]) {
                         await tryRm(join(dirs.config, name), { label: `config/${name}` });
                     }
-                    await tryRm(join(dirs.config, "node_modules"), { recursive: true, label: "config/node_modules" });
+                    await tryRm(join(dirs.config, "node_modules"), {
+                        recursive: true,
+                        label: "config/node_modules",
+                    });
                     // c. Data dir: bin/ (LSP servers — re-downloaded on demand)
-                    await tryRm(join(dirs.data, "bin"), { recursive: true, label: "data/bin (LSP servers)" });
+                    await tryRm(join(dirs.data, "bin"), {
+                        recursive: true,
+                        label: "data/bin (LSP servers)",
+                    });
                     // d. Stray package artifacts in data dir subdirectories
                     try {
-                        const dataEntries = await readdir(dirs.data, { withFileTypes: true });
+                        const dataEntries = await readdir(dirs.data, {
+                            withFileTypes: true,
+                        });
                         for (const entry of dataEntries) {
                             if (!entry.isDirectory() || entry.name === "bin")
                                 continue;
                             const sub = join(dirs.data, entry.name);
-                            for (const name of ["bun.lock", "package.json", "package-lock.json"]) {
-                                await tryRm(join(sub, name), { label: `data/${entry.name}/${name}` });
+                            for (const name of [
+                                "bun.lock",
+                                "package.json",
+                                "package-lock.json",
+                            ]) {
+                                await tryRm(join(sub, name), {
+                                    label: `data/${entry.name}/${name}`,
+                                });
                             }
-                            await tryRm(join(sub, "node_modules"), { recursive: true, label: `data/${entry.name}/node_modules` });
+                            await tryRm(join(sub, "node_modules"), {
+                                recursive: true,
+                                label: `data/${entry.name}/node_modules`,
+                            });
                         }
                     }
                     catch { }
@@ -955,7 +1016,10 @@ const plugin = async ({ client, directory }) => {
                     }
                     // f. npm/arborist cache — system-wide, only with force (affects all npm projects)
                     if (forceMode) {
-                        await tryRm(getNpmCacheDir(), { recursive: true, label: "npm cache" });
+                        await tryRm(getNpmCacheDir(), {
+                            recursive: true,
+                            label: "npm cache",
+                        });
                     }
                     // 3. Report results
                     const loadedCSuffix = formatLoadedCommitSuffix(cachedCommitSha);
@@ -971,7 +1035,7 @@ const plugin = async ({ client, directory }) => {
                         cleaned.length > 0
                             ? `Cleaned ${cleaned.length} items:`
                             : "Nothing to clean (already clean).",
-                        ...cleaned.flatMap(c => [
+                        ...cleaned.flatMap((c) => [
                             `  • ${c.label}`,
                             `    ↳ ${c.realPath}${c.isDir ? "/" : ""}`,
                         ]),
@@ -983,7 +1047,8 @@ const plugin = async ({ client, directory }) => {
                     await sendMessage(sessionID, msg.join("\n"));
                 }
                 catch (err) {
-                    if (err instanceof Error && err.message === "__AUTO_CONTINUE_HANDLED__")
+                    if (err instanceof Error &&
+                        err.message === "__AUTO_CONTINUE_HANDLED__")
                         throw err;
                     await sendMessage(sessionID, `❌ Update failed: ${err}`);
                 }
@@ -1006,7 +1071,10 @@ const plugin = async ({ client, directory }) => {
                 await sendMessage(sessionID, `Global config: offline mode ${val === "on" ? "✅ enabled" : "❌ disabled"}. Written to ${CONFIG_FILE}.`);
                 throw new Error("__AUTO_CONTINUE_HANDLED__");
             }
-            if (globalSub === "throttle" || globalSub === "delay" || globalSub === "max" || globalSub === "update-throttle") {
+            if (globalSub === "throttle" ||
+                globalSub === "delay" ||
+                globalSub === "max" ||
+                globalSub === "update-throttle") {
                 const value = parseInt(args[2], 10);
                 if (isNaN(value) || value < 0) {
                     await sendMessage(sessionID, `❌ Invalid value. Usage: /auto-continue global ${globalSub} <number>`);
