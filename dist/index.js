@@ -174,7 +174,7 @@ async function writeLoadedCommitFile(hash, commitSha) {
 // ─── Default retryable error patterns ───────────────────────────────────────
 // Matched case-insensitively against "${errorName}: ${errorMessage}".
 // Override via config file's "errorPatterns" array.
-const DEFAULT_ERROR_PATTERNS = [
+export const DEFAULT_ERROR_PATTERNS = [
     // API / provider errors (from DB: 63 occurrences)
     "bad request",
     "reasoning_opaque",
@@ -202,7 +202,7 @@ const DEFAULT_ERROR_PATTERNS = [
     // Type / validation errors
     "expected string, received undefined",
 ];
-const DEFAULT_EXCLUDE_PATTERNS = [
+export const DEFAULT_EXCLUDE_PATTERNS = [
     // User-initiated abort — never auto-continue
     "MessageAbortedError",
     "operation was aborted",
@@ -210,7 +210,7 @@ const DEFAULT_EXCLUDE_PATTERNS = [
 /**
  * Default configuration values.
  */
-const DEFAULTS = {
+export const DEFAULTS = {
     /** Minimum ms between auto-continues for the same session */
     throttleMs: 5_000,
     /** Delay after session.idle before sending continue */
@@ -317,7 +317,7 @@ async function loadConfig(directory, log) {
         return { ...DEFAULTS };
     }
 }
-function isRetryableError(error, config) {
+export function isRetryableError(error, config) {
     if (!error || typeof error !== "object")
         return false;
     const err = error;
