@@ -27,17 +27,23 @@ function err(name: string, message: string) {
 describe("default error patterns (criterion 3 — no regression)", () => {
   for (const pattern of DEFAULT_ERROR_PATTERNS) {
     test(`matches default pattern: ${pattern}`, () => {
-      expect(isRetryableError(err("Error", `prefix ${pattern} suffix`), cfg)).toBe(true);
+      expect(
+        isRetryableError(err("Error", `prefix ${pattern} suffix`), cfg),
+      ).toBe(true);
     });
   }
 
   test("matching is case-insensitive", () => {
-    expect(isRetryableError(err("Error", "STREAMING RESPONSE FAILED"), cfg)).toBe(true);
+    expect(
+      isRetryableError(err("Error", "STREAMING RESPONSE FAILED"), cfg),
+    ).toBe(true);
     expect(isRetryableError(err("Error", "econnreset"), cfg)).toBe(true);
   });
 
   test("pattern can come from the error name", () => {
-    expect(isRetryableError(err("ContextOverflowError", "boom"), cfg)).toBe(true);
+    expect(isRetryableError(err("ContextOverflowError", "boom"), cfg)).toBe(
+      true,
+    );
   });
 
   test("message on the error object itself (no data envelope) also matches", () => {
@@ -82,7 +88,9 @@ describe("exclude patterns take precedence", () => {
 
 describe("non-matching and malformed errors", () => {
   test("unrelated error is not retryable", () => {
-    expect(isRetryableError(err("Error", "some other failure"), cfg)).toBe(false);
+    expect(isRetryableError(err("Error", "some other failure"), cfg)).toBe(
+      false,
+    );
   });
 
   test("null / non-object errors are not retryable", () => {
