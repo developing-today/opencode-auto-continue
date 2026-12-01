@@ -239,6 +239,7 @@ const DEFAULT_ERROR_PATTERNS: string[] = [
   // Stream / timeout errors
   "idle timeout",
   "no data received",
+  "Streaming response failed",
   // Type / validation errors
   "expected string, received undefined",
 ];
