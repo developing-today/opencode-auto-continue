@@ -215,7 +215,7 @@ async function writeLoadedCommitFile(
 // Matched case-insensitively against "${errorName}: ${errorMessage}".
 // Override via config file's "errorPatterns" array.
 
-const DEFAULT_ERROR_PATTERNS: string[] = [
+export const DEFAULT_ERROR_PATTERNS: string[] = [
   // API / provider errors (from DB: 63 occurrences)
   "bad request",
   "reasoning_opaque",
@@ -244,7 +244,7 @@ const DEFAULT_ERROR_PATTERNS: string[] = [
   "expected string, received undefined",
 ];
 
-const DEFAULT_EXCLUDE_PATTERNS: string[] = [
+export const DEFAULT_EXCLUDE_PATTERNS: string[] = [
   // User-initiated abort — never auto-continue
   "MessageAbortedError",
   "operation was aborted",
@@ -253,7 +253,7 @@ const DEFAULT_EXCLUDE_PATTERNS: string[] = [
 /**
  * Default configuration values.
  */
-const DEFAULTS: Config = {
+export const DEFAULTS: Config = {
   /** Minimum ms between auto-continues for the same session */
   throttleMs: 5_000,
   /** Delay after session.idle before sending continue */
@@ -272,7 +272,7 @@ const DEFAULTS: Config = {
   excludePatterns: DEFAULT_EXCLUDE_PATTERNS,
 };
 
-interface Config {
+export interface Config {
   throttleMs: number;
   delayMs: number;
   maxConsecutive: number;
@@ -388,7 +388,7 @@ async function loadConfig(
   }
 }
 
-function isRetryableError(error: unknown, config: Config): boolean {
+export function isRetryableError(error: unknown, config: Config): boolean {
   if (!error || typeof error !== "object") return false;
 
   const err = error as Record<string, unknown>;
