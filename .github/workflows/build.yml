@@ -73,7 +73,7 @@ jobs:
           echo "Previous commit was from this workflow. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
 
       # ── 2. Checkout and setup ──
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.skip_check.outputs.skip != 'true'
         with:
           token: ${{ env.TOKEN }}
